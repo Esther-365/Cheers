@@ -1,0 +1,4 @@
+.env
+Password.txt
+.venv/
+__pycache__/
