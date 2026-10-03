@@ -1,4 +1,4 @@
-import Get_bdays, gui
+import Get_bdays, gui, ignorer
 import sys
 
 bday_list = Get_bdays.bday_names
@@ -30,6 +30,10 @@ def text_message(phone, message):
     pass
 
 if __name__ == "__main__":
+    ignore_bool = ignorer.toast_message()
+    if not ignore_bool:
+        sys.exit()
+
     for i in bday_list:
         if is_relationsip_stored(i):
             #Get the relationship data from the database and store it
