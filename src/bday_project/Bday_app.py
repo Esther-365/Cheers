@@ -32,5 +32,5 @@ with caldav.DAVClient(url, username=app_name, password=app_password) as client:
         special_person = components["SUMMARY"].replace(" birthday", "").strip() # prints the summary/name of the first event in the list
         if special_person.endswith("’s"):
             special_person = special_person[:-2].strip()
-        print(special_person)
+        #print(special_person)
 

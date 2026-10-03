@@ -1,0 +1,93 @@
+
+from PySide6.QtWidgets import (
+    QApplication, 
+    QMainWindow, 
+    QPushButton, 
+    QPlainTextEdit,
+    QLabel,
+    QVBoxLayout,
+    QWidget,
+)
+from PySide6.QtCore import Qt, QSize
+from PySide6.QtGui import QFont
+#import Bday_app
+#QApplication is the main class that manages the GUI application's control flow and main settings. 
+#QWidget is the base class for all UI objects in PySide6.
+Tester = "Testing"
+
+class ClickableLabel(QLabel):  
+    #Used a separate class so multiple labels can use the same mouse-click behavior while handling their own text.
+    def __init__(self, text=""):
+        super().__init__(text)
+        self.setTextInteractionFlags(Qt.TextSelectableByMouse) #This allows you to highlight the text of the label using the mouse.
+
+    #def mouseDoubleClickEvent(self, event):
+    #    self.setMouseTracking(True)
+    #    #This function is the slot that will receive signal from the mouse double click event
+    #    if event.button() == Qt.LeftButton:
+    #        QApplication.clipboard().setText(self.text())#Copies the text of the widget to the clipboard when the left mouse button is double-clicked.        
+
+
+class MainWindow(QMainWindow):
+    def __init__(self,app):
+        super().__init__() #Initializes the base class (QMainWindow) and sets up the main window.
+        self.app = app
+        font = QFont("Lucida Handwriting",20)
+        font.setBold(True) 
+
+        self.setWindowTitle("Get Relationship") #Sets the title of the window.
+        self.text = None
+        self.Label = ClickableLabel(f"Today is {Tester}'s Birthday!!!")
+        self.relationship = ClickableLabel("What's y'all vibe like?")
+        self.User_input = QPlainTextEdit()
+        self.User_input.setPlaceholderText("Type your relationship here...") #Sets a placeholder text in the QPlainTextEdit widget.
+        button = QPushButton("Press Me!")
+
+        self.Label.setFont(font) #Applies the font to the label.
+        self.Label.setStyleSheet("color: pink;")
+        self.relationship.setStyleSheet("font-size: 14pt;")
+        self.User_input.setStyleSheet("font-size: 12pt;")
+        #self.User_input.setMaximumHeight(200)
+        button.setStyleSheet("background-color: pink; font-size: 14pt;color: black;")
+
+        layout = QVBoxLayout() #This sets all the layout in a vertical manner.
+        #layout.setSpacing(15) #This sets the spacing between the widgets in the layout.
+        layout.setContentsMargins(10, 0, 10, 0) #It's clockwise starting from left
+
+        layout.addWidget(self.Label, alignment=Qt.AlignCenter) #This adds the label to the layout and aligns it to the center of the window.
+        layout.addWidget(self.relationship)
+        layout.addWidget(self.User_input)
+        layout.addWidget(button)
+        
+
+        button.setEnabled(False)
+        #This connects the textChanged signal of the User_input widget to a lambda function that 
+        #enables or disables the button based on whether there is any text in the User_input widget.
+        self.User_input.textChanged.connect(
+            lambda: button.setEnabled(bool(self.User_input.toPlainText()))
+        )
+
+
+        container = QWidget()
+        container.setLayout(layout)
+
+        self.setCentralWidget(container)
+        self.setMinimumSize(QSize(550, 300)) #Sets a minimum size of the window
+
+        button.clicked.connect(self.get_relationship)
+
+
+    def get_relationship(self):
+        #This function is the slot that will receive signal from the button
+        self.text = self.User_input.toPlainText() #Retrieves the text from the User_input widget.
+        print(f"User input: {self.text}") #Prints the retrieved text to the console
+        self.app.quit() #Closes the application when the button is clicked.
+
+
+    
+def run_gui():
+    app = QApplication([]) #To use command-line arguments, you can pass sys.argv instead of an empty list.
+    window = MainWindow(app) #Creates an instance of the MainWindow class.
+    window.show() #Windows are hidden by default, so you need to call .show() 
+    status = app.exec() #Starts the application's event loop. If status is 0, it means the application exited normally; if it's non-zero, it indicates an error occurred.
+    return window.text
