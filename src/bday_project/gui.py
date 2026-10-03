@@ -10,10 +10,8 @@ from PySide6.QtWidgets import (
 )
 from PySide6.QtCore import Qt, QSize
 from PySide6.QtGui import QFont
-#import Bday_app
 #QApplication is the main class that manages the GUI application's control flow and main settings. 
 #QWidget is the base class for all UI objects in PySide6.
-Tester = "Testing"
 
 class ClickableLabel(QLabel):  
     #Used a separate class so multiple labels can use the same mouse-click behavior while handling their own text.
@@ -29,15 +27,16 @@ class ClickableLabel(QLabel):
 
 
 class MainWindow(QMainWindow):
-    def __init__(self,app):
+    def __init__(self,app,special_person):
         super().__init__() #Initializes the base class (QMainWindow) and sets up the main window.
         self.app = app
+        self.special_person = special_person
         font = QFont("Lucida Handwriting",20)
         font.setBold(True) 
 
         self.setWindowTitle("Get Relationship") #Sets the title of the window.
         self.text = None
-        self.Label = ClickableLabel(f"Today is {Tester}'s Birthday!!!")
+        self.Label = ClickableLabel(f"Today is {self.special_person}'s Birthday!!!")
         self.relationship = ClickableLabel("What's y'all vibe like?")
         self.User_input = QPlainTextEdit()
         self.User_input.setPlaceholderText("Type your relationship here...") #Sets a placeholder text in the QPlainTextEdit widget.
@@ -85,9 +84,13 @@ class MainWindow(QMainWindow):
 
 
     
-def run_gui():
+def run_gui(bday_list):
     app = QApplication([]) #To use command-line arguments, you can pass sys.argv instead of an empty list.
-    window = MainWindow(app) #Creates an instance of the MainWindow class.
-    window.show() #Windows are hidden by default, so you need to call .show() 
-    status = app.exec() #Starts the application's event loop. If status is 0, it means the application exited normally; if it's non-zero, it indicates an error occurred.
-    return window.text
+    results = {}
+    for i in bday_list:
+        window = MainWindow(app, i) #Creates an instance of the MainWindow class.
+        window.show() #Windows are hidden by default, so you need to call .show() 
+        status = app.exec() #Starts the application's event loop. If status is 0, it means the application exited normally; if it's non-zero, it indicates an error occurred.
+        results[i] = window.text
+    return results
+

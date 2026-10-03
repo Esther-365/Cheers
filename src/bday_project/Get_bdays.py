@@ -26,11 +26,13 @@ with caldav.DAVClient(url, username=app_name, password=app_password) as client:
     # event=True -> only return actual calendar events (skip to-dos, journals, etc.)
     # expand=True -> resolve recurring events (yearly birthdays) into their actual
     # occurrence date for the searched range, instead of just the original master record
-
+    bday_names = []
     if bday_events:
-        components = bday_events[0].get_icalendar_component() #Gets the iCalendar component of the first event in the list
-        special_person = components["SUMMARY"].replace(" birthday", "").strip() # prints the summary/name of the first event in the list
-        if special_person.endswith("’s"):
-            special_person = special_person[:-2].strip()
-        #print(special_person)
+        for i in range(len(bday_events)):
+            components = bday_events[i].get_icalendar_component() #Gets the iCalendar component of the event at index i
+            special_person = components["SUMMARY"].replace(" birthday", "").strip() # prints the summary/name of the event at index i
+            if special_person.endswith("’s"):
+                special_person = special_person[:-2].strip()
+            
+            bday_names.append(special_person)
 
