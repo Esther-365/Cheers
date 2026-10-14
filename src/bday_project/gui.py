@@ -7,6 +7,7 @@ from PySide6.QtWidgets import (
     QLabel,
     QVBoxLayout,
     QWidget,
+    QInputDialog
 )
 from PySide6.QtCore import Qt, QSize
 from PySide6.QtGui import QFont
@@ -79,9 +80,26 @@ class MainWindow(QMainWindow):
     def get_relationship(self):
         #This function is the slot that will receive signal from the button
         self.text = self.User_input.toPlainText() #Retrieves the text from the User_input widget.
-        print(f"User input: {self.text}") #Prints the retrieved text to the console
+        #print(f"User input: {self.text}") #Prints the retrieved text to the console
         self.app.quit() #Closes the application when the button is clicked.
 
+    def resolve_duplicate(name, matches):
+        #matches is a list of (id, relationship) tuples with the same name.
+        options = [f"{name} — {relationship}" for (person_id, relationship) in matches]
+        choice, ok = QInputDialog.getItem(
+            None,                          # parent widget
+            "Which one?",                  # window title
+            f"Multiple people named {name} found. Which one?",  # prompt label
+            options,                       # the dropdown choices
+            0,                              # default selected index
+            False                           # editable = False (dropdown only, no free typing)
+        )
+
+        if not ok:
+            return None  # user hit Cancel
+
+        chosen_index = options.index(choice)
+        return matches[chosen_index][0]  # return that candidate's id
 
     
 def run_gui(bday_list):

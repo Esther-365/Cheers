@@ -64,13 +64,17 @@ class MainWindow(QMainWindow):
             #self.result = True
 
 
-def toast_message(name):
+def toast_message(names):
     app = QApplication([])
-    window = MainWindow(name)
-    window.show()
-    app.exec()
-    return window.result
+    ignore_output = {}
+    for n in names:
+        window = MainWindow(n)
+        window.show()
+        app.exec()
+        ignore_output[n] =window.result
 
-result = toast_message("Test")
-print(result)
-#msg = f"Y'all still on good terms? Still wanna wish {name} a happy birthday?!"
+    sorted_output = dict(sorted(ignore_output.items(), key = lambda item: not item[1]))
+    return sorted_output
+
+#result = toast_message(["Test","Test2","Test3"])
+#print(result)
