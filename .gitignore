@@ -3,3 +3,4 @@ Password.txt
 .venv/
 __pycache__/
 ggl_auth
+*.log
