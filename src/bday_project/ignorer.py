@@ -1,5 +1,8 @@
 from PySide6.QtWidgets import (QApplication, QMainWindow, QPushButton, QLabel, QVBoxLayout, QWidget)
 from PySide6.QtCore import Qt, QTimer
+import logging
+
+logger = logging.getLogger(__name__)
 
 class ClickableLabel(QLabel):  
     #Used a separate class so multiple labels can use the same mouse-click behavior while handling their own text.
@@ -74,6 +77,7 @@ def toast_message(names):
         ignore_output[n] =window.result
 
     sorted_output = dict(sorted(ignore_output.items(), key = lambda item: not item[1]))
+    app.quit()
     return sorted_output
 
 #result = toast_message(["Test","Test2","Test3"])

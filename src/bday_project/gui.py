@@ -11,6 +11,9 @@ from PySide6.QtWidgets import (
 )
 from PySide6.QtCore import Qt, QSize
 from PySide6.QtGui import QFont
+import logging
+
+logger = logging.getLogger(__name__)
 #QApplication is the main class that manages the GUI application's control flow and main settings. 
 #QWidget is the base class for all UI objects in PySide6.
 
@@ -103,7 +106,7 @@ class MainWindow(QMainWindow):
 
     
 def run_gui(bday_list):
-    app = QApplication([]) #To use command-line arguments, you can pass sys.argv instead of an empty list.
+    app = QApplication.instance() or QApplication([]) #To use command-line arguments, you can pass sys.argv instead of an empty list.
     results = {}
     for i in bday_list:
         window = MainWindow(app, i) #Creates an instance of the MainWindow class.

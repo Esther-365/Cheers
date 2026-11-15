@@ -7,7 +7,10 @@ from google_auth_oauthlib.flow import InstalledAppFlow #Needed to get the author
 from googleapiclient.discovery import build #Needed to build the service object to interact with the Google API
 from googleapiclient.errors import HttpError #Needed to handle errors from the Google API
 from pathlib import Path
+import logging
 
+#C:\python_projects\bday_project\.venv\Scripts\python.exe
+logger = logging.getLogger(__name__)
 PROJECT_DIR = Path(__file__).parent / "ggl_auth"
 SCOPES = ["https://www.googleapis.com/auth/contacts.readonly"]
 creds = None
@@ -32,8 +35,8 @@ def normalize(text):
     # split accents off letters, then drop the accent marks
     text = unicodedata.normalize("NFKD", text)
     text = "".join(c for c in text if not unicodedata.combining(c))
-    # hyphens become spaces so "Mary-Jane" matches "Mary Jane"
-    text = text.replace("-", " ")
+    if text.endswith("'s"):
+        text = text[:-2]  # Remove possessive "'s"
     # keep only letters, digits, and whitespace (drops emoji, apostrophes, punctuation)
     text = "".join(c for c in text if c.isalnum() or c.isspace())
     # lowercase and collapse extra spaces
@@ -50,7 +53,7 @@ def pick_number(person):
 
 def warmup():
     try: 
-        service.people().searchContacts(query="", readMask="phoneNumber").execute()
+        service.people().searchContacts(query="", readMask="names,phoneNumbers").execute()
         time.sleep(5)
 
     except Exception as e:
@@ -64,21 +67,19 @@ def get_contacts(name):
         print(f"An error occurred: {e}")
         return None
 
-    exact = prefix = {} 
+    exact, prefix = {}, {}
     contacts = response.get("results", [])
     for contact in contacts:
         person = contact.get("person", {})
         key = person.get("resourceName") #resourceName is google's unique ID for a contact
-        oruko = person.get("names", [])
+        oruko = person.get("names", [])#A list of dicts containing metadata about the contact
         display_names = [normalize(n.get("displayName", "")) for n in oruko]#loops over names in contact dict and adds to display_names
-
         if target in display_names:
             exact[key] = person
         elif any(d.startswith(target) for d in display_names):
             prefix[key] = person
 
     pool = exact or prefix
-
     if len(pool) == 0:
         print(f"No contact found for {name}")
         return None
@@ -86,7 +87,10 @@ def get_contacts(name):
         print(f"Ambiguous: {len(pool)} contacts match {name}")
         return None
     return pick_number(next(iter(pool.values())))
-            
-print(get_contacts("Bolu"))
-print(get_contacts("Tozin"))
-print(get_contacts("Ade"))
+
+
+def run_names(names):
+    number = [get_contacts(name) for name in names]
+    return number
+
+#print(get_contacts("Test's"))

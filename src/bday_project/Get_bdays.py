@@ -6,8 +6,10 @@ import os
 from pathlib import Path
 from dotenv import load_dotenv
 from datetime import timedelta, date
+import logging
 
 load_dotenv(Path(__file__).parent.parent.parent/".env")
+logger = logging.getLogger(__name__)
 app_name = os.getenv("name")
 app_password = os.getenv("password")
 today = date.today()
