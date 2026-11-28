@@ -2,6 +2,7 @@ import sys, os
 import datetime
 import mysql.connector as mc
 import logging
+import requests
 from pathlib import Path 
 from dotenv import load_dotenv
 
@@ -107,9 +108,9 @@ def text_message(phone, message):
     pass
 
 def get_stored_number(mydb, person_id):
-    # Returns None both when there's no row AND when the row's number is NULL.
+    # Returns None both when there's no row.
     mycursor = mydb.cursor()
-    sql = "SELECT PhoneNumber FROM PhoneNumbers WHERE person_id = %s"
+    sql = "SELECT PhoneNumber FROM Contacts WHERE person_id = %s"
     val = (person_id,)
     mycursor.execute(sql, val)
     row = mycursor.fetchone()
@@ -122,8 +123,8 @@ def store_number(mydb,person_id, phone_number):
     try:
         mycursor = mydb.cursor()
         today = datetime.date.today()
-        sql = "INSERT INTO contacts(ID,phone_number,last_updated) VALUES (%s,%s,%s)" \
-            "ON DUPLICATE KEY UPDATE phone_number = VALUES(phone_number), last_updated = VALUES(last_updated)"
+        sql = "INSERT INTO contacts(person_id,PhoneNumber,last_updated) VALUES (%s,%s,%s)" \
+            "ON DUPLICATE KEY UPDATE PhoneNumber = VALUES(PhoneNumber), last_updated = VALUES(last_updated)"
         val = (person_id,phone_number,today) 
         mycursor.execute(sql,val)
         mydb.commit()
@@ -132,6 +133,12 @@ def store_number(mydb,person_id, phone_number):
     except mc.Error as error:
         #create a log book for all errors
         logger.error(f"Could not store phone number for ID{person_id}: {error}")
+
+def notify_me(name):
+    nfty_address = os.getenv("NTFY_ADDRESS")
+    data = f"Error occured storing number for {name}"
+    header = {"Title": "Failed process", "Priority": "urgent", "Tags": "warning"}
+    requests.post(nfty_address,data,headers=header)
 
 def main():
     bday_list = Get_bdays.bday_names
@@ -173,7 +180,7 @@ def main():
 
 
         stored_number = {} #name: number
-        number_lookup = []
+        number_lookup = [] #Tuple: (name,person_id)
         for name, person_id in stored_name.items():
             number = get_stored_number(mydb, person_id)
             if number:
@@ -189,6 +196,7 @@ def main():
                     stored_number[name] = number
                 else:
                     # TODO : Notify me
+                    notify_me(name) 
                     logger.error(f"No number found for {name} {person_id}, or failed to store it.")
 
         #Get message
