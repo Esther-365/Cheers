@@ -33,7 +33,7 @@ with caldav.DAVClient(url, username=app_name, password=app_password) as client:
         for i in range(len(bday_events)):
             components = bday_events[i].get_icalendar_component() #Gets the iCalendar component of the event at index i
             special_person = components["SUMMARY"].replace(" birthday", "").strip() # prints the summary/name of the event at index i
-            if special_person.endswith("’s"):
+            if special_person.endswith("’s") or special_person.endswith("'s"):
                 special_person = special_person[:-2].strip()
             
             bday_names.append(special_person)

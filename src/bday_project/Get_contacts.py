@@ -57,14 +57,14 @@ def warmup():
         time.sleep(5)
 
     except Exception as e:
-        print(f"An error occurred: {e}")
+        logger.exception("Warmup failed")
 
 def get_contacts(name):
     target = normalize(name)
     try:
         response = service.people().searchContacts(query=name, readMask="names,phoneNumbers").execute()    
     except HttpError as e:
-        print(f"An error occurred: {e}")
+        logger.error(f"An error occurred while searching for contacts: {e}")
         return None
 
     exact, prefix = {}, {}
@@ -81,16 +81,9 @@ def get_contacts(name):
 
     pool = exact or prefix
     if len(pool) == 0:
-        print(f"No contact found for {name}")
+        #No contact found for {name}
         return None
     if len(pool) > 1:
-        print(f"Ambiguous: {len(pool)} contacts match {name}")
+        #Ambiguous: {len(pool)} contacts match {name}"
         return None
     return pick_number(next(iter(pool.values())))
-
-
-def run_names(names):
-    number = [get_contacts(name) for name in names]
-    return number
-
-#print(get_contacts("Test's"))

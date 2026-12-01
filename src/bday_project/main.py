@@ -131,7 +131,6 @@ def store_number(mydb,person_id, phone_number):
         mycursor.close()
         logger.info(f"Stored phone number for ID{person_id}, {phone_number[-4:]}")
     except mc.Error as error:
-        #create a log book for all errors
         logger.error(f"Could not store phone number for ID{person_id}: {error}")
 
 def notify_me(name):
@@ -191,13 +190,16 @@ def main():
         if number_lookup:
             Get_contacts.warmup() #This function is called to ensure that the Google API is ready for use.
             for name, person_id in number_lookup:
-                number = Get_contacts.get_number(name)
+                logger.info(f"Looking up number for {name} (ID {person_id})")
+                number = Get_contacts.get_contacts(name)
                 if number and store_number(mydb, person_id, number):
                     stored_number[name] = number
+                elif number is None:
+                    logger.warning(f"No number found for {name} (ID {person_id})")
                 else:
                     # TODO : Notify me
                     notify_me(name) 
-                    logger.error(f"No number found for {name} {person_id}, or failed to store it.")
+                    #logger.error(f"Failed to store number for {name} (ID {person_id}).")
 
         #Get message
         #message = get_message(name, relationship) #Gets the message to be sent based on the relationship data.
