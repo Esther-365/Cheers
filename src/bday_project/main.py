@@ -267,8 +267,8 @@ def main():
         #Get message
         for i,j in result.items():
             #result = {id, (name, relationship)}
-            #message = get_message(j[0], j[1]) #get_message(name, relationship)
-            message = "if this sends then the code is working..Na me gan gan"
+            message = get_message(j[0], j[1]) #get_message(name, relationship)
+            #message = "if this sends then the code is working..Na me gan gan"
 
             #Send text
             phone_number = get_stored_number(mydb,i)
